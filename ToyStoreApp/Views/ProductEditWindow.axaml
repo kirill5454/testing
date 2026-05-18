@@ -1,0 +1,96 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:ToyStoreApp.ViewModels"
+        xmlns:conv="using:ToyStoreApp.Converters"
+        x:Class="ToyStoreApp.Views.ProductEditWindow"
+        x:DataType="vm:ProductEditWindowViewModel"
+        Title="Товар — редактирование"
+        Width="720"
+        Height="760"
+        WindowStartupLocation="CenterOwner"
+        Icon="/Assets/app.ico">
+
+  <Window.Resources>
+    <conv:InverseBoolConverter x:Key="InverseBool" />
+  </Window.Resources>
+
+  <ScrollViewer Padding="16" Background="#FFF8F0">
+    <StackPanel Spacing="12">
+      <StackPanel Orientation="Horizontal" Spacing="12" IsVisible="{Binding IsNew, Converter={StaticResource InverseBool}}">
+        <TextBlock Text="ID товара" VerticalAlignment="Center" Width="160" Foreground="#4E342E" />
+        <TextBox Text="{Binding ProductId}" IsReadOnly="True" Width="200" />
+      </StackPanel>
+
+      <StackPanel Orientation="Horizontal" Spacing="12">
+        <TextBlock Text="Артикул" VerticalAlignment="Center" Width="160" Foreground="#4E342E" />
+        <TextBox Text="{Binding Article, Mode=TwoWay}" Width="480" />
+      </StackPanel>
+
+      <StackPanel Orientation="Horizontal" Spacing="12">
+        <TextBlock Text="Наименование" VerticalAlignment="Center" Width="160" Foreground="#4E342E" />
+        <TextBox Text="{Binding Name, Mode=TwoWay}" Width="480" />
+      </StackPanel>
+
+      <StackPanel Orientation="Horizontal" Spacing="12">
+        <TextBlock Text="Категория" VerticalAlignment="Center" Width="160" Foreground="#4E342E" />
+        <ComboBox ItemsSource="{Binding Categories}"
+                  SelectedItem="{Binding SelectedCategory, Mode=TwoWay}"
+                  Width="480" />
+      </StackPanel>
+
+      <StackPanel Orientation="Horizontal" Spacing="12">
+        <TextBlock Text="Описание" VerticalAlignment="Top" Width="160" Foreground="#4E342E" Margin="0,6,0,0" />
+        <TextBox Text="{Binding Description, Mode=TwoWay}" Width="480" Height="100" AcceptsReturn="True" TextWrapping="Wrap" />
+      </StackPanel>
+
+      <StackPanel Orientation="Horizontal" Spacing="12">
+        <TextBlock Text="Производитель" VerticalAlignment="Center" Width="160" Foreground="#4E342E" />
+        <ComboBox ItemsSource="{Binding Manufacturers}"
+                  SelectedItem="{Binding SelectedManufacturer, Mode=TwoWay}"
+                  Width="480" />
+      </StackPanel>
+
+      <StackPanel Orientation="Horizontal" Spacing="12">
+        <TextBlock Text="Поставщик" VerticalAlignment="Center" Width="160" Foreground="#4E342E" />
+        <ComboBox ItemsSource="{Binding Suppliers}"
+                  SelectedItem="{Binding SelectedSupplier, Mode=TwoWay}"
+                  Width="480" />
+      </StackPanel>
+
+      <StackPanel Orientation="Horizontal" Spacing="12">
+        <TextBlock Text="Цена" VerticalAlignment="Center" Width="160" Foreground="#4E342E" />
+        <TextBox Text="{Binding Price, Mode=TwoWay}" Width="200" PlaceholderText="0,00" />
+      </StackPanel>
+
+      <StackPanel Orientation="Horizontal" Spacing="12">
+        <TextBlock Text="Ед. изм." VerticalAlignment="Center" Width="160" Foreground="#4E342E" />
+        <ComboBox ItemsSource="{Binding Units}"
+                  SelectedItem="{Binding SelectedUnit, Mode=TwoWay}"
+                  Width="200" />
+      </StackPanel>
+
+      <StackPanel Orientation="Horizontal" Spacing="12">
+        <TextBlock Text="Кол-во на складе" VerticalAlignment="Center" Width="160" Foreground="#4E342E" />
+        <TextBox Text="{Binding StockQuantity, Mode=TwoWay}" Width="200" />
+      </StackPanel>
+
+      <StackPanel Orientation="Horizontal" Spacing="12">
+        <TextBlock Text="Скидка, %" VerticalAlignment="Center" Width="160" Foreground="#4E342E" />
+        <TextBox Text="{Binding DiscountPercent, Mode=TwoWay}" Width="200" />
+      </StackPanel>
+
+      <Border BorderBrush="#D7CCC8" BorderThickness="1" CornerRadius="8" Padding="10" HorizontalAlignment="Left">
+        <StackPanel Spacing="10">
+          <TextBlock Text="Фото товара" FontWeight="SemiBold" Foreground="#4E342E" />
+          <Image Source="{Binding PreviewImage}" Width="300" Height="200" Stretch="Uniform" />
+          <Button Content="Выбрать изображение…" Command="{Binding BrowseImageCommand}" HorizontalAlignment="Left" />
+        </StackPanel>
+      </Border>
+
+      <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Right" Margin="0,16,0,0">
+        <Button Content="Сохранить" Command="{Binding SaveCommand}" Padding="18,10" Background="#A5D6A7" />
+        <Button Content="Отмена" Command="{Binding CancelCommand}" Padding="18,10" Background="#EEEEEE" />
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</Window>

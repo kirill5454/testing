@@ -1,0 +1,64 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:ToyStoreApp.ViewModels"
+        x:Class="ToyStoreApp.Views.LoginWindow"
+        x:DataType="vm:LoginWindowViewModel"
+        Title="Вход — Магазин игрушек «Радуга»"
+        Width="520"
+        Height="560"
+        WindowStartupLocation="CenterScreen"
+        Icon="/Assets/app.ico">
+
+  <Design.DataContext>
+    <vm:LoginWindowViewModel />
+  </Design.DataContext>
+
+  <Border Padding="28" Background="#FDF6EE">
+    <StackPanel Spacing="18">
+      <Image Source="/Assets/logo.png"
+             Width="160"
+             Height="100"
+             HorizontalAlignment="Center" />
+
+      <TextBlock Text="Магазин игрушек"
+                 FontSize="26"
+                 FontWeight="Bold"
+                 Foreground="#5D4037"
+                 HorizontalAlignment="Center" />
+      <TextBlock Text="Войдите под своей учётной записью или продолжите как гость"
+                 TextWrapping="Wrap"
+                 TextAlignment="Center"
+                 Foreground="#6D4C41"
+                 FontSize="14" />
+
+      <StackPanel Spacing="8">
+        <TextBlock Text="Логин" Foreground="#5D4037" />
+        <TextBox Text="{Binding Login}" PlaceholderText="Введите логин" />
+      </StackPanel>
+
+      <StackPanel Spacing="8">
+        <TextBlock Text="Пароль" Foreground="#5D4037" />
+        <TextBox Text="{Binding Password, Mode=TwoWay}"
+                 PasswordChar="●"
+                 PlaceholderText="Введите пароль" />
+      </StackPanel>
+
+      <Button Content="Войти"
+              Command="{Binding LoginCommand}"
+              HorizontalAlignment="Stretch"
+              HorizontalContentAlignment="Center"
+              Padding="12"
+              Background="#FFB74D"
+              Foreground="#3E2723"
+              FontWeight="SemiBold" />
+
+      <Button Content="Продолжить как гость"
+              Command="{Binding ContinueAsGuestCommand}"
+              HorizontalAlignment="Stretch"
+              HorizontalContentAlignment="Center"
+              Padding="12"
+              Background="#B2DFDB"
+              Foreground="#004D40" />
+    </StackPanel>
+  </Border>
+</Window>
