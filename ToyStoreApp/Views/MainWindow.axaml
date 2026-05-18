@@ -1,0 +1,63 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="using:ToyStoreApp.Views"
+        xmlns:vm="using:ToyStoreApp.ViewModels"
+        x:Class="ToyStoreApp.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="Каталог товаров — Магазин игрушек"
+        Width="1180"
+        Height="720"
+        MinWidth="980"
+        MinHeight="620"
+        WindowStartupLocation="CenterScreen"
+        Icon="/Assets/app.ico">
+
+  <Design.DataContext>
+    <vm:MainWindowViewModel />
+  </Design.DataContext>
+
+  <DockPanel>
+    <Border DockPanel.Dock="Top" Background="#EFEBE9" Padding="14,10">
+      <Grid ColumnDefinitions="Auto,*,Auto" VerticalAlignment="Center">
+        <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+          <Image Source="/Assets/logo.png" Width="72" Height="48" />
+          <StackPanel>
+            <TextBlock Text="Магазин игрушек «Радуга»"
+                       FontSize="18"
+                       FontWeight="Bold"
+                       Foreground="#4E342E" />
+            <TextBlock Text="Склад и каталог"
+                       Foreground="#6D4C41"
+                       FontSize="12" />
+          </StackPanel>
+        </StackPanel>
+
+        <TextBlock Grid.Column="1"
+                   Text="{Binding UserInfo}"
+                   VerticalAlignment="Center"
+                   HorizontalAlignment="Right"
+                   Margin="0,0,16,0"
+                   FontSize="15"
+                   Foreground="#3E2723"
+                   FontWeight="SemiBold" />
+
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10">
+          <Button Content="Выйти"
+                  Command="{Binding LogoutCommand}"
+                  Padding="14,8"
+                  Background="#FFCC80"
+                  Foreground="#3E2723" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <TabControl SelectedIndex="{Binding SelectedTabIndex}" Margin="12">
+      <TabItem Header="Товары">
+        <views:ProductsPage DataContext="{Binding Products}" />
+      </TabItem>
+      <TabItem Header="Заказы" IsVisible="{Binding ShowOrdersTab}">
+        <views:OrdersPage DataContext="{Binding Orders}" />
+      </TabItem>
+    </TabControl>
+  </DockPanel>
+</Window>

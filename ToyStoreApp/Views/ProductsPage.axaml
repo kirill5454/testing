@@ -1,0 +1,91 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ToyStoreApp.ViewModels"
+             xmlns:models="using:ToyStoreApp.Models"
+             xmlns:conv="using:ToyStoreApp.Converters"
+             x:Class="ToyStoreApp.Views.ProductsPage"
+             x:DataType="vm:ProductsPageViewModel">
+
+  <UserControl.Resources>
+    <conv:ProductPhotoConverter x:Key="PhotoConv" />
+    <conv:InverseBoolConverter x:Key="InverseBool" />
+  </UserControl.Resources>
+
+  <DockPanel>
+    <Border DockPanel.Dock="Top" Padding="0,0,0,12">
+      <StackPanel Spacing="10">
+        <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding IsAdvancedControlsVisible}">
+          <TextBox Width="260"
+                   PlaceholderText="Поиск по всем текстовым полям…"
+                   Text="{Binding SearchText, Mode=TwoWay}" />
+          <ComboBox Width="220"
+                    ItemsSource="{Binding SupplierOptions}"
+                    SelectedItem="{Binding SelectedSupplierOption, Mode=TwoWay}" />
+          <ComboBox Width="320"
+                    ItemsSource="{Binding SortOptions}"
+                    SelectedItem="{Binding SelectedSortOption, Mode=TwoWay}" />
+        </StackPanel>
+
+        <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding IsAdmin}">
+          <Button Content="Добавить товар" Command="{Binding AddProductCommand}" Background="#A5D6A7" />
+          <Button Content="Изменить выбранный" Command="{Binding EditSelectedCommand}" Background="#FFF59D" />
+          <Button Content="Удалить выбранный" Command="{Binding DeleteSelectedCommand}" Background="#FFAB91" />
+        </StackPanel>
+      </StackPanel>
+    </Border>
+
+    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+      <ListBox ItemsSource="{Binding Items}"
+               SelectedItem="{Binding SelectedProduct, Mode=TwoWay}"
+               Background="Transparent"
+               BorderThickness="0">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="models:ProductListItem">
+            <Border Background="{Binding RowBackgroundBrush}"
+                    Padding="10"
+                    Margin="0,0,0,6"
+                    CornerRadius="10"
+                    DoubleTapped="OnProductRowDoubleTapped">
+              <Grid ColumnDefinitions="96,220,140,*,160,160,140,70,90,90" RowDefinitions="Auto">
+                <Image Grid.Column="0"
+                       Width="88"
+                       Height="60"
+                       Stretch="UniformToFill"
+                       Source="{Binding PhotoPath, Converter={StaticResource PhotoConv}}" />
+
+                <StackPanel Grid.Column="1" Margin="8,0,0,0" Spacing="4">
+                  <TextBlock Text="{Binding Name}" FontWeight="Bold" TextWrapping="Wrap" Foreground="#3E2723" />
+                  <TextBlock Foreground="#6D4C41" FontSize="12">
+                    <Run Text="Арт.: " /><Run Text="{Binding Article}" />
+                  </TextBlock>
+                </StackPanel>
+
+                <TextBlock Grid.Column="2" Text="{Binding CategoryName}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="3" Text="{Binding Description}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="8,0" />
+                <TextBlock Grid.Column="4" Text="{Binding ManufacturerName}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="5" Text="{Binding SupplierName}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                <StackPanel Grid.Column="6" VerticalAlignment="Center" Orientation="Vertical" Spacing="4">
+                  <TextBlock Text="{Binding Price, StringFormat='{}{0:N2} ₽'}"
+                             Foreground="Black"
+                             IsVisible="{Binding HasDiscount, Converter={StaticResource InverseBool}}" />
+                  <StackPanel Orientation="Vertical" Spacing="2" IsVisible="{Binding HasDiscount}">
+                    <TextBlock Text="{Binding Price, StringFormat='{}{0:N2} ₽'}"
+                               TextDecorations="Strikethrough"
+                               Foreground="#C62828" />
+                    <TextBlock Text="{Binding FinalPrice, StringFormat='{}{0:N2} ₽'}"
+                               Foreground="Black"
+                               FontWeight="SemiBold" />
+                  </StackPanel>
+                </StackPanel>
+
+                <TextBlock Grid.Column="7" Text="{Binding UnitShortName}" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="8" Text="{Binding StockQuantity}" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="9" Text="{Binding DiscountPercent, StringFormat='{}{0:N1} %'}" VerticalAlignment="Center" />
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </ScrollViewer>
+  </DockPanel>
+</UserControl>

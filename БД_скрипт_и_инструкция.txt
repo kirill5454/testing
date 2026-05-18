@@ -1,0 +1,166 @@
+================================================================================
+ИНСТРУКЦИЯ: PostgreSQL + DBeaver для приложения ToyStoreApp (В4, вариант 4)
+================================================================================
+
+DBeaver — это клиент для администрирования PostgreSQL. Он не «подключается к
+приложению» напрямую: вы создаёте и наполняете базу в DBeaver, а приложение
+подключается к тому же серверу PostgreSQL по строке подключения в appsettings.json
+(драйвер Npgsql — это нормальная пара: DBeaver для разработки схемы и данных,
+приложение для работы пользователей).
+
+--------------------------------------------------------------------------------
+1.1. DBeaver и приложение — одна и та же база
+--------------------------------------------------------------------------------
+  В DBeaver создайте подключение PostgreSQL с теми же Host, Port, Database (имя БД),
+  что вы пропишете в appsettings.json в параметрах Host, Port, Database.
+  Логин/пароль пользователя БД в DBeaver и в строке подключения приложения должны
+  совпадать с тем пользователем, которому выдали права на таблицы (или используйте
+  отдельного пользователя только для приложения — предпочтительнее для продакшена).
+
+--------------------------------------------------------------------------------
+1. Установите PostgreSQL (если ещё нет)
+--------------------------------------------------------------------------------
+  Запомните: хост (обычно localhost), порт (по умолчанию 5432), имя суперпользователя
+  и пароль.
+
+--------------------------------------------------------------------------------
+2. Создайте базу и схему в DBeaver
+--------------------------------------------------------------------------------
+  • Создайте новое подключение: Database → New Database Connection → PostgreSQL.
+  • Укажите Host, Port, Database (можно сначала подключиться к postgres и создать БД).
+  • В SQL-редакторе выполните скрипт ниже (или свой эквивалент с теми же именами
+    таблиц и столбцов в двойных кавычках — так ожидает код приложения).
+
+--------------------------------------------------------------------------------
+3. Строка подключения в приложении
+--------------------------------------------------------------------------------
+  Файл: ToyStoreApp/appsettings.json (копируется рядом с .exe при сборке).
+
+  Пример:
+    Host=localhost;Port=5432;Database=toy_store;Username=ВАШ_ЛОГИН;Password=ВАШ_ПАРОЛЬ
+
+  Дополнительно для SSL и т.д. см. документацию Npgsql:
+    https://www.npgsql.org/doc/connection-string-parameters.html
+
+--------------------------------------------------------------------------------
+4. Пример SQL (PostgreSQL) — структура под приложение
+--------------------------------------------------------------------------------
+
+CREATE TABLE "Roles" (
+    "RoleId"   INTEGER PRIMARY KEY,
+    "Name"     TEXT NOT NULL
+);
+
+INSERT INTO "Roles" ("RoleId", "Name") VALUES
+  (1, 'Клиент'),
+  (2, 'Менеджер'),
+  (3, 'Администратор');
+
+CREATE TABLE "Users" (
+    "UserId"    SERIAL PRIMARY KEY,
+    "Login"     TEXT NOT NULL UNIQUE,
+    "Password"  TEXT NOT NULL,
+    "LastName"  TEXT NOT NULL,
+    "FirstName" TEXT NOT NULL,
+    "MiddleName" TEXT NULL,
+    "RoleId"    INTEGER NOT NULL REFERENCES "Roles" ("RoleId")
+);
+
+-- Пароли в примере — открытым текстом (только для учебного стенда).
+INSERT INTO "Users" ("Login", "Password", "LastName", "FirstName", "MiddleName", "RoleId") VALUES
+  ('client',  '123', 'Иванов',   'Пётр',   'Сергеевич', 1),
+  ('manager', '123', 'Петрова',  'Анна',   NULL,        2),
+  ('admin',   '123', 'Сидоров',  'Олег',   'Иванович',  3);
+
+CREATE TABLE "Categories" (
+    "CategoryId" SERIAL PRIMARY KEY,
+    "Name" TEXT NOT NULL
+);
+
+CREATE TABLE "Manufacturers" (
+    "ManufacturerId" SERIAL PRIMARY KEY,
+    "Name" TEXT NOT NULL
+);
+
+CREATE TABLE "Suppliers" (
+    "SupplierId" SERIAL PRIMARY KEY,
+    "Name" TEXT NOT NULL
+);
+
+CREATE TABLE "Units" (
+    "UnitId" SERIAL PRIMARY KEY,
+    "ShortName" TEXT NOT NULL
+);
+
+CREATE TABLE "OrderStatuses" (
+    "StatusId" SERIAL PRIMARY KEY,
+    "Name" TEXT NOT NULL
+);
+
+INSERT INTO "Categories" ("Name") VALUES
+  ('Конструкторы'), ('Мягкие игрушки'), ('Музыкальные игрушки');
+
+INSERT INTO "Manufacturers" ("Name") VALUES
+  ('ООО «Игротека»'), ('ЗАО «Радуга»');
+
+INSERT INTO "Suppliers" ("Name") VALUES
+  ('Поставщик «Склад А»'), ('Поставщик «Склад Б»');
+
+INSERT INTO "Units" ("ShortName") VALUES ('шт.'), ('компл.');
+
+INSERT INTO "OrderStatuses" ("Name") VALUES
+  ('Новый'), ('Собран'), ('Выдан'), ('Отменён');
+
+CREATE TABLE "Products" (
+    "ProductId" SERIAL PRIMARY KEY,
+    "Article" TEXT NOT NULL UNIQUE,
+    "Name" TEXT NOT NULL,
+    "CategoryId" INTEGER NOT NULL REFERENCES "Categories" ("CategoryId"),
+    "Description" TEXT NULL,
+    "ManufacturerId" INTEGER NOT NULL REFERENCES "Manufacturers" ("ManufacturerId"),
+    "SupplierId" INTEGER NOT NULL REFERENCES "Suppliers" ("SupplierId"),
+    "Price" NUMERIC(12,2) NOT NULL,
+    "UnitId" INTEGER NOT NULL REFERENCES "Units" ("UnitId"),
+    "StockQuantity" INTEGER NOT NULL,
+    "DiscountPercent" NUMERIC(5,2) NOT NULL DEFAULT 0,
+    "PhotoPath" TEXT NULL
+);
+
+CREATE TABLE "Orders" (
+    "OrderId" SERIAL PRIMARY KEY,
+    "ProductId" INTEGER NOT NULL REFERENCES "Products" ("ProductId") ON DELETE RESTRICT,
+    "StatusId" INTEGER NOT NULL REFERENCES "OrderStatuses" ("StatusId"),
+    "PickupAddress" TEXT NOT NULL,
+    "OrderDate" DATE NOT NULL,
+    "IssueDate" DATE NULL
+);
+
+-- Пример товаров (пути к фото можно оставить NULL — тогда покажется заглушка).
+INSERT INTO "Products" ("Article", "Name", "CategoryId", "Description", "ManufacturerId",
+  "SupplierId", "Price", "UnitId", "StockQuantity", "DiscountPercent", "PhotoPath")
+VALUES
+  ('TOY-001', 'Деревянная музыкальная установка 5в1', 3, 'Натуральное дерево, пастельные акценты', 1, 1, 4590.00, 1, 12, 0, NULL),
+  ('TOY-002', 'Набор героев с машинками', 1, '9 фигурок, яркая упаковка', 2, 2, 1890.50, 1, 0, 20, NULL),
+  ('TOY-003', 'Детский синтезатор с микрофоном', 3, '61 клавиша, демо-режимы', 1, 1, 3200.00, 1, 5, 18, NULL);
+
+INSERT INTO "Orders" ("ProductId", "StatusId", "PickupAddress", "OrderDate", "IssueDate")
+VALUES
+  (1, 1, 'г. Москва, ул. Примерная, д. 1', CURRENT_DATE, NULL);
+
+--------------------------------------------------------------------------------
+5. Проверка из DBeaver
+--------------------------------------------------------------------------------
+  Выполните: SELECT * FROM "Products";
+  Убедитесь, что строка подключения в appsettings.json указывает на ту же БД.
+
+--------------------------------------------------------------------------------
+6. Нормализация (по заданию)
+--------------------------------------------------------------------------------
+  Схема выше в 3НФ: справочники вынесены, внешние ключи заданы, дублирование
+  минимизировано. При расширении (например, позиции заказа) добавьте таблицу
+  «OrderLines» и перенесите связь товар–заказ туда — приложение тогда нужно
+  будет доработать под новую модель.
+
+================================================================================
+Конец файла
+================================================================================

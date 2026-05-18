@@ -1,0 +1,46 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ToyStoreApp.ViewModels"
+             xmlns:models="using:ToyStoreApp.Models"
+             x:Class="ToyStoreApp.Views.OrdersPage"
+             x:DataType="vm:OrdersPageViewModel">
+
+  <DockPanel>
+    <Border DockPanel.Dock="Top" Padding="0,0,0,12">
+      <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding IsAdmin}">
+        <Button Content="Добавить заказ" Command="{Binding AddOrderCommand}" Background="#A5D6A7" />
+        <Button Content="Изменить выбранный" Command="{Binding EditSelectedCommand}" Background="#FFF59D" />
+        <Button Content="Удалить выбранный" Command="{Binding DeleteSelectedCommand}" Background="#FFAB91" />
+      </StackPanel>
+    </Border>
+
+    <ScrollViewer>
+      <ListBox ItemsSource="{Binding Items}"
+               SelectedItem="{Binding SelectedOrder, Mode=TwoWay}"
+               Background="Transparent"
+               BorderThickness="0">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="models:OrderListItem">
+            <Border Padding="10"
+                    Margin="0,0,0,6"
+                    CornerRadius="10"
+                    Background="#E3F2FD"
+                    DoubleTapped="OnOrderRowDoubleTapped">
+              <Grid ColumnDefinitions="90,140,*,160,120,120" RowDefinitions="Auto">
+                <TextBlock Grid.Column="0" VerticalAlignment="Center" FontWeight="Bold" Text="{Binding OrderId, StringFormat='№ {0}'}" />
+                <TextBlock Grid.Column="1" Text="{Binding Article}" VerticalAlignment="Center" />
+                <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="4">
+                  <TextBlock Text="{Binding ProductName}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                  <TextBlock Text="{Binding StatusName}" Foreground="#1565C0" />
+                </StackPanel>
+                <TextBlock Grid.Column="3" Text="{Binding PickupAddress}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="4" Text="{Binding OrderDate, StringFormat='Заказ: {0:dd.MM.yyyy}'}" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="5" Text="{Binding IssueDate, StringFormat='Выдача: {0:dd.MM.yyyy}'}" VerticalAlignment="Center" />
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </ScrollViewer>
+  </DockPanel>
+</UserControl>
